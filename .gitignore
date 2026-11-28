@@ -1,0 +1,17 @@
+node_modules/
+.turbo/
+dist/
+build/
+coverage/
+.cache/
+.vercel/
+
+.env
+.env.*
+!.env.example
+
+*.log
+*.tsbuildinfo
+
+.DS_Store
+Thumbs.db
