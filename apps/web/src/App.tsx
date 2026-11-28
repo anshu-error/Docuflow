@@ -18,6 +18,7 @@ import OrganizeSection from './sections/organize';
 import PdfToImageSection from './sections/pdfToImage';
 import SplitSection from './sections/split';
 import LibrarySection from './sections/LibrarySection';
+import DeveloperSection from './sections/devloper';
 
 type SectionProps = { onBack: () => void; onSignIn: () => void; isAuthenticated?: boolean };
 
@@ -149,7 +150,6 @@ function App() {
       />
     );
   }
-
   return (
     <div className="site-shell" id="top">
       {apiError && <p className="api-offline-notice" role="status">Backend connection failed: {apiError}</p>}
@@ -200,11 +200,7 @@ function App() {
           </div>
         </section>
 
-        <section className="developer-section" id="developers">
-          <div className="container developer-grid"><div><div className="section-kicker"><span>$</span> built with care</div><h2>A workspace that stays out of your way.</h2><p className="developer-copy">DocuFlow is being built around a simple idea: document tools should be easy to use, predictable and secure. A clean interface up front, thoughtful processing behind it.</p><ul className="check-list"><li><Check size={16} /> Clear, focused PDF workflows</li><li><Check size={16} /> A personal library for your documents</li><li><Check size={16} /> PDF tools processed locally in your browser</li><li><Check size={16} /> Owner-scoped document access</li></ul><button className="button button-acid" type="button" onClick={() => openAuth('signup')}>get started <ArrowRight size={16} /></button></div>
-            <div className="code-panel"><div className="code-header"><div className="window-dots"><i /><i /><i /></div><span>docuflow-workflow.ts</span><span className="code-live">● example</span></div><pre><code><span className="code-comment">// A simple document workflow</span>{'\n'}<span className="code-purple">const</span> files = [<span className="code-string">"report.pdf"</span>,{ '\n' }              <span className="code-string">"notes.pdf"</span>];{'\n\n'}<span className="code-purple">const</span> task = <span className="code-yellow">await</span> docuflow.{ '\n' }  .<span className="code-blue">merge</span>(files, {'{'}{'\n'}    output: <span className="code-string">"combined.pdf"</span>{'\n'}  {'}'});{'\n\n'}<span className="code-comment">// Your files, in one place.</span>{'\n'}<span className="code-green">console</span>.log(task.status);</code></pre><div className="code-footer"><span><span className="status-dot" /> typed example</span><span>typescript</span></div></div>
-          </div>
-        </section>
+        <DeveloperSection />
 
         <section className="section pricing-section" id="pricing"><div className="container"><div className="section-kicker"><span>$</span> docuflow plans --list</div><div className="pricing-intro"><h2>Start free.<br /><span className="accent-text">Grow when you need.</span></h2><p className="section-copy">A useful free workspace first. Straightforward upgrades as your document needs grow.</p></div><div className="pricing-grid"><article className="price-card"><div className="plan-name">/ starter</div><p className="plan-description">For everyday document tasks.</p><div className="price">₹0 <small>/ forever</small></div><ul><li><Check size={15} /> Core PDF tools</li><li><Check size={15} /> Personal document library</li><li><Check size={15} /> Basic sharing</li><li><Check size={15} /> Fair usage limits</li></ul><button className="button button-outline" type="button" onClick={() => openAuth('signup')}>start for free <ArrowRight size={15} /></button></article><article className="price-card pro-card"><span className="plan-badge">-- coming later</span><div className="plan-name">/ pro</div><p className="plan-description">For people with bigger workflows.</p><div className="price">Soon <small>/ pricing to be announced</small></div><ul><li><Check size={15} /> Higher processing limits</li><li><Check size={15} /> More cloud storage</li><li><Check size={15} /> Batch processing</li><li><Check size={15} /> Priority processing</li></ul><button className="button button-acid" type="button" onClick={() => openAuth('signup')}>join the waitlist <ArrowRight size={15} /></button></article></div></div></section>
 

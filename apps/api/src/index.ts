@@ -26,7 +26,17 @@ import { createDocumentDownloadUrl, deleteDocumentObject, uploadDocumentObject }
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
-const allowedOrigins = (process.env.WEB_ORIGIN ?? 'http://localhost:5173').split(',').map((origin) => origin.trim());
+const allowedOrigins = (process.env.WEB_ORIGIN ?? 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+  .map((origin) => {
+    try {
+      return new URL(origin).origin;
+    } catch {
+      throw new Error('WEB_ORIGIN must contain valid absolute origins.');
+    }
+  });
 const storageLimitBytes = 50n * 1024n * 1024n;
 const documentRetentionMs = 3 * 24 * 60 * 60 * 1000;
 const shareLifetimeMs = documentRetentionMs;
@@ -263,7 +273,7 @@ async function deleteExpiredDocuments(): Promise<void> {
   }
 }
 
-app.get('/health', (_request, response) => {
+app.get('/', (_request, response) => {
   response.json({ status: 'ok', service: 'docuflow-api' });
 });
 

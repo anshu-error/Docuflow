@@ -606,6 +606,121 @@ button {
     border-bottom: 1px solid var(--edge)
 }
 
+.developer-about-heading {
+    max-width: 720px;
+    margin-bottom: 38px
+}
+
+.developer-about-heading h2 {
+    margin-bottom: 15px
+}
+
+.developer-about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px
+}
+
+.developer-about-card,
+.developer-contact-card {
+    border: 1px solid var(--edge);
+    background: var(--panel);
+    padding: 22px
+}
+
+.developer-about-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start
+}
+
+.developer-about-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 20px;
+    color: var(--acid);
+    border: 1px solid var(--edge);
+    background: var(--panel2)
+}
+
+.developer-profile-label {
+    color: var(--acid);
+    font: 9px var(--mono);
+    letter-spacing: .12em
+}
+
+.developer-about-card h3,
+.developer-contact-card h3 {
+    margin: 10px 0;
+    font-size: 17px
+}
+
+.developer-about-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8
+}
+
+.developer-about-bottom {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 16px;
+    margin-top: 16px
+}
+
+.developer-about-tools {
+    padding: 22px;
+    border: 1px solid var(--edge);
+    background: var(--panel)
+}
+
+.developer-tool-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px
+}
+
+.developer-tool-list span {
+    padding: 8px 10px;
+    border: 1px solid var(--edge);
+    color: #c3cbd3;
+    font: 10px var(--mono)
+}
+
+.developer-tech-stack {
+    display: grid;
+    gap: 9px;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7
+}
+
+.developer-contact-card a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #c3cbd3;
+    font: 11px var(--mono);
+    overflow-wrap: anywhere
+}
+
+.developer-contact-card a:hover {
+    color: var(--acid)
+}
+
+.developer-contact-card small {
+    display: block;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6
+}
+
 .developer-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -2042,6 +2157,14 @@ button {
         gap: 35px
     }
 
+    .developer-about-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .developer-about-bottom {
+        grid-template-columns: 1fr 280px
+    }
+
     .hero-decoration {
         display: none
     }
@@ -2289,6 +2412,11 @@ button {
 
     .developer-section {
         padding: 70px 0
+    }
+
+    .developer-about-grid,
+    .developer-about-bottom {
+        grid-template-columns: 1fr
     }
 
     .developer-grid {

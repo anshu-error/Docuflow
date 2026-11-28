@@ -159,6 +159,15 @@ function ToolWorkspace({
     return `${(size / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const downloadGuestOutput = (output: Extract<ProcessedOutput, { kind: 'guest' }>) => {
+    const link = document.createElement('a');
+    link.href = output.url;
+    link.download = output.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
   return (
     <main className="workspace-page">
       <header className="workspace-topbar">
@@ -253,7 +262,13 @@ function ToolWorkspace({
                 <a
                   className="button button-outline"
                   href={result.kind === 'library' ? `${API_BASE_URL}${result.document.downloadUrl}` : result.url}
-                  download={result.kind === 'guest' ? result.name : undefined}
+                  download={result.kind === 'guest' ? result.name : result.document.name}
+                  target={result.kind === 'library' ? '_blank' : undefined}
+                  rel={result.kind === 'library' ? 'noopener noreferrer' : undefined}
+                  onClick={result.kind === 'guest' ? (event) => {
+                    event.preventDefault();
+                    downloadGuestOutput(result);
+                  } : undefined}
                 >
                   download result
                 </a>

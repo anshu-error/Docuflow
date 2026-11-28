@@ -5,10 +5,9 @@ build/
 coverage/
 .cache/
 .vercel/
-
+.turbo
 .env
-.env.*
-!.env.example
+.env*
 
 *.log
 *.tsbuildinfo

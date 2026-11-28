@@ -80,7 +80,7 @@ function LibrarySection({ user, onHome, onSignOut, onOpenTool }: LibrarySectionP
   }, []);
 
   const handleDelete = async (document: DocumentRecord) => {
-    if (!window.confirm(`Permanently delete "${document.name}" from Neon?`)) return;
+    if (!window.confirm(`Permanently delete "${document.name}" from your library?`)) return;
     setBusyDocumentId(document.id);
     setNotice('');
     try {
@@ -200,7 +200,7 @@ function LibrarySection({ user, onHome, onSignOut, onOpenTool }: LibrarySectionP
                 <small>{formatSize(remainingBytes)} remaining</small>
               </div>
             </div>
-            <div className="dashboard-storage-note">PDFs are kept in Neon for 3 days, then deleted.</div>
+            <div className="dashboard-storage-note">PDFs are kept in your private storage for 3 days, then deleted.</div>
           </article>
 
           <article className="dashboard-card dashboard-week-card">
@@ -262,7 +262,14 @@ function LibrarySection({ user, onHome, onSignOut, onOpenTool }: LibrarySectionP
                     )}
                   </div>
                   <div className="dashboard-document-actions">
-                    <a className="library-action" href={`${API_BASE_URL}${document.downloadUrl}`} aria-label={`Download ${document.name}`}>
+                    <a
+                      className="library-action"
+                      href={`${API_BASE_URL}${document.downloadUrl}`}
+                      aria-label={`Download ${document.name}`}
+                      download={document.name}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       <ArrowDownToLine size={17} />
                     </a>
                     <button className="library-action" type="button" disabled={busyDocumentId === document.id} onClick={() => void handleShare(document)} aria-label={`Create share link for ${document.name}`}>
