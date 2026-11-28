@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
+    "postinstall": "pnpm --filter @docuflow/database db:generate",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "format": "prettier --write ."

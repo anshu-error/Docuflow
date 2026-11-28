@@ -54,7 +54,7 @@ export function readSessionToken(request: Request): string | null {
 }
 
 export function setSessionCookie(response: Response, token: string): void {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
   response.cookie(sessionCookieName, token, {
     httpOnly: true,
     secure: isProduction,
@@ -65,7 +65,7 @@ export function setSessionCookie(response: Response, token: string): void {
 }
 
 export function clearSessionCookie(response: Response): void {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
   response.clearCookie(sessionCookieName, {
     httpOnly: true,
     secure: isProduction,
