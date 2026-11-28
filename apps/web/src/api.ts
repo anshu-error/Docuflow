@@ -28,7 +28,10 @@ export type ShareLinkResponse = {
   expiresAt: string;
 };
 
-export const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ??
+  'https://docuflow-io.onrender.com'
+).replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {

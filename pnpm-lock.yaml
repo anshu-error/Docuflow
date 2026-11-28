@@ -93,6 +93,9 @@ importers:
       '@wasm-zoo/ghostscript':
         specifier: 0.7.2
         version: 0.7.2
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       jszip:
         specifier: ^3.10.1
         version: 3.10.2
