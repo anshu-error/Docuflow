@@ -54,20 +54,22 @@ export function readSessionToken(request: Request): string | null {
 }
 
 export function setSessionCookie(response: Response, token: string): void {
+  const isProduction = process.env.NODE_ENV === 'production';
   response.cookie(sessionCookieName, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     path: '/',
     maxAge: sessionDurationMs,
   });
 }
 
 export function clearSessionCookie(response: Response): void {
+  const isProduction = process.env.NODE_ENV === 'production';
   response.clearCookie(sessionCookieName, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     path: '/',
   });
 }
