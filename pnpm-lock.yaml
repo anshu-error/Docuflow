@@ -59,6 +59,9 @@ importers:
       pdfjs-dist:
         specifier: ^4.10.38
         version: 4.10.38
+      tsx:
+        specifier: ^4.19.3
+        version: 4.23.15
       zod:
         specifier: ^3.24.2
         version: 3.25.76
@@ -75,9 +78,6 @@ importers:
       '@types/node':
         specifier: ^22.13.4
         version: 22.20.7
-      tsx:
-        specifier: ^4.19.3
-        version: 4.23.15
       typescript:
         specifier: ^5.8.0
         version: 5.9.3
@@ -121,22 +121,6 @@ importers:
       vite:
         specifier: ^6.2.0
         version: 6.4.6(@types/node@22.20.7)(jiti@2.7.0)(tsx@4.23.15)
-
-  apps/worker:
-    dependencies:
-      dotenv:
-        specifier: ^16.4.7
-        version: 16.6.1
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.4
-        version: 22.20.7
-      tsx:
-        specifier: ^4.19.3
-        version: 4.23.15
-      typescript:
-        specifier: ^5.8.0
-        version: 5.9.3
 
   packages/config: {}
 
