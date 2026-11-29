@@ -37,6 +37,10 @@ const allowedOrigins = (process.env.WEB_ORIGIN ?? 'http://localhost:5173')
       throw new Error('WEB_ORIGIN must contain valid absolute origins.');
     }
   });
+const adminEmails = new Set((process.env.ADMIN_EMAILS ?? '')
+  .split(',')
+  .map((email) => email.trim().toLowerCase())
+  .filter(Boolean));
 const storageLimitBytes = 50n * 1024n * 1024n;
 const documentRetentionMs = 3 * 24 * 60 * 60 * 1000;
 const shareLifetimeMs = documentRetentionMs;
@@ -134,6 +138,18 @@ function getUserId(request: express.Request): string {
   if (!request.userId) throw new HttpError(401, 'Sign in to continue.');
   return request.userId;
 }
+
+const requireAdmin = asyncHandler(async (request, response, next) => {
+  const user = await prisma.user.findUnique({
+    where: { id: getUserId(request) },
+    select: { email: true },
+  });
+  if (!user || !adminEmails.has(user.email.toLowerCase())) {
+    response.status(403).json({ error: 'Administrator access is required.' });
+    return;
+  }
+  next();
+});
 
 function serializeUser(user: { id: string; email: string; name: string | null; createdAt: Date }) {
   return { id: user.id, email: user.email, name: user.name, createdAt: user.createdAt.toISOString() };
@@ -339,6 +355,27 @@ app.post('/api/auth/signin', authRateLimit, asyncHandler(async (request, respons
   response.json({ user: serializeUser(user) });
 }));
 
+app.post('/api/admin/signin', authRateLimit, asyncHandler(async (request, response) => {
+  const parsed = signInSchema.safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({ error: 'Enter a valid email address and password.' });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+  const validPassword = await verifyPassword(
+    parsed.data.password,
+    user?.passwordHash ?? `${'00'.repeat(16)}:${'00'.repeat(64)}`,
+  );
+  if (!user || !validPassword || !adminEmails.has(user.email.toLowerCase())) {
+    response.status(401).json({ error: 'Administrator email or password is incorrect.' });
+    return;
+  }
+
+  await createSession(user.id, response);
+  response.json({ user: serializeUser(user) });
+}));
+
 app.post('/api/auth/forgot-password', passwordResetRateLimit, asyncHandler(async (request, response) => {
   const parsed = forgotPasswordSchema.safeParse(request.body);
   if (!parsed.success) {
@@ -501,6 +538,37 @@ app.get('/api/dashboard', requireAuth, asyncHandler(async (request, response) =>
   });
 }));
 
+app.get('/api/admin/analytics', requireAuth, requireAdmin, asyncHandler(async (_request, response) => {
+  const today = new Date();
+  const firstDay = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 6));
+  const dayKeys = Array.from({ length: 7 }, (_, index) =>
+    new Date(firstDay.getTime() + index * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  );
+  const [totalUsers, totalDocuments, storage, activeSessions, recentUsers] = await Promise.all([
+    prisma.user.count(),
+    prisma.document.count(),
+    prisma.document.aggregate({ _sum: { fileSize: true } }),
+    prisma.authSession.count({ where: { expiresAt: { gt: today } } }),
+    prisma.user.findMany({
+      where: { createdAt: { gte: firstDay } },
+      select: { createdAt: true },
+    }),
+  ]);
+  const dailySignups = new Map(dayKeys.map((day) => [day, 0]));
+  for (const user of recentUsers) {
+    const day = user.createdAt.toISOString().slice(0, 10);
+    dailySignups.set(day, (dailySignups.get(day) ?? 0) + 1);
+  }
+
+  response.json({
+    totalUsers,
+    totalDocuments,
+    totalStorageBytes: (storage._sum.fileSize ?? 0n).toString(),
+    activeSessions,
+    weeklySignups: dayKeys.map((date) => ({ date, count: dailySignups.get(date) ?? 0 })),
+  });
+}));
+
 app.post('/api/process/:operation', (_request, response) => {
   response.status(410).json({
     error: 'PDF processing now runs locally in the browser. Only finished outputs can be uploaded to your library.',
@@ -604,6 +672,24 @@ app.get('/api/documents/:id/download', requireAuth, asyncHandler(async (request,
   });
   if (!document) throw new HttpError(404, 'Document not found.');
   await sendStoredDocument(response, document);
+}));
+
+app.get('/api/documents/:id/download-url', requireAuth, asyncHandler(async (request, response) => {
+  const id = z.string().uuid().safeParse(request.params.id);
+  if (!id.success) throw new HttpError(400, 'Invalid document ID.');
+  await deleteExpiredDocuments();
+  const document = await prisma.document.findFirst({
+    where: { id: id.data, userId: getUserId(request) },
+    select: { name: true, mimeType: true, storageKey: true },
+  });
+  if (!document) throw new HttpError(404, 'Document not found.');
+
+  const downloadUrl = await createDocumentDownloadUrl(
+    document.storageKey,
+    document.name,
+    document.mimeType,
+  );
+  response.set('Cache-Control', 'private, no-store').json({ downloadUrl });
 }));
 
 app.delete('/api/documents/:id', requireAuth, asyncHandler(async (request, response) => {

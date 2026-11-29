@@ -19,6 +19,7 @@ import PdfToImageSection from './sections/pdfToImage';
 import SplitSection from './sections/split';
 import LibrarySection from './sections/LibrarySection';
 import DeveloperSection from './sections/devloper';
+import AdminSection from './sections/AdminSection';
 
 type SectionProps = { onBack: () => void; onSignIn: () => void; isAuthenticated?: boolean };
 
@@ -61,6 +62,7 @@ function App() {
   const [resetToken, setResetToken] = useState(initialResetToken);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(false);
   const [apiError, setApiError] = useState('');
   const closeMenu = () => setMenuOpen(false);
 
@@ -98,7 +100,15 @@ function App() {
     }
     setActiveTool(null);
     setShowLibrary(false);
+    setShowAdmin(false);
     setAuthView(view);
+    setMenuOpen(false);
+  };
+  const openAdminSignIn = () => {
+    setActiveTool(null);
+    setShowLibrary(false);
+    setShowAdmin(false);
+    setAuthView('admin');
     setMenuOpen(false);
   };
   const clearResetTokenFromUrl = () => {
@@ -132,13 +142,27 @@ function App() {
       />
     );
   }
+  if (showAdmin && currentUser) {
+    return (
+      <AdminSection
+        email={currentUser.email}
+        onHome={() => setShowAdmin(false)}
+        onSignOut={() => { setCurrentUser(null); setShowAdmin(false); }}
+      />
+    );
+  }
   const onAuthenticated = (user: AuthUser) => {
     setCurrentUser(user);
     setApiError('');
     setAuthView(null);
+    if (authView === 'admin') {
+      setShowAdmin(true);
+      return;
+    }
     setShowLibrary(true);
   };
   if (authView === 'signin') return <SignIn onHome={() => setAuthView(null)} onNavigate={openAuth} onAuthenticated={onAuthenticated} />;
+  if (authView === 'admin') return <SignIn admin onHome={() => setAuthView(null)} onNavigate={openAuth} onAuthenticated={onAuthenticated} />;
   if (authView === 'signup') return <SignUp onHome={() => setAuthView(null)} onNavigate={openAuth} onAuthenticated={onAuthenticated} />;
   if (authView === 'forgot') return <ForgotPassword onHome={() => setAuthView(null)} onNavigate={openAuth} />;
   if (authView === 'reset') {
@@ -209,7 +233,7 @@ function App() {
         <section className="final-cta grid-bg" id="get-started"><div className="container"><div className="section-kicker"><span>$</span> docuflow --make-it-simple</div><h2>Give your documents<br /><span className="accent-text">some breathing room.</span></h2><p>Less file chaos. More getting things done.</p><a className="button button-acid" href="mailto:hello@docuflow.app?subject=DocuFlow%20early%20access">get early access <ArrowUpRight size={16} /></a><span className="cta-footnote">EARLY PRODUCT PREVIEW / FEATURES IN DEVELOPMENT</span></div></section>
       </main>
 
-      <footer className="footer"><div className="container footer-main"><div className="footer-brand"><a className="brand" href="#top"><span className="brand-mark">&gt;_</span><span>docuflow<span className="brand-dot">.</span></span></a><p>PDF tools and document organization,<br />in one focused workspace.</p></div><div className="footer-col"><b>TOOLS</b><a href="#tools">Merge PDF</a><a href="#tools">Compress PDF</a><a href="#tools">Organize pages</a></div><div className="footer-col"><b>PRODUCT</b><a href="#workflow">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div><div className="footer-col"><b>PROJECT</b><a href="#developers">Our approach</a><a href="mailto:hello@docuflow.app">Contact</a><a href="#top">Back to top <MoveUpRight size={13} /></a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} DOCUFLOW. MADE FOR THE DOCUMENT-HEAVY DAYS.</span><span>BUILT TO KEEP THINGS IN ORDER <Sparkles size={13} /></span></div></footer>
+      <footer className="footer"><div className="container footer-main"><div className="footer-brand"><a className="brand" href="#top"><span className="brand-mark">&gt;_</span><span>docuflow<span className="brand-dot">.</span></span></a><p>PDF tools and document organization,<br />in one focused workspace.</p></div><div className="footer-col"><b>TOOLS</b><a href="#tools">Merge PDF</a><a href="#tools">Compress PDF</a><a href="#tools">Organize pages</a></div><div className="footer-col"><b>PRODUCT</b><a href="#workflow">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div><div className="footer-col"><b>PROJECT</b><a href="#developers">Our approach</a><a href="mailto:hello@docuflow.app">Contact</a><a href="#top">Back to top <MoveUpRight size={13} /></a><a href="#admin" onClick={(event) => { event.preventDefault(); openAdminSignIn(); }}>Admin login</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} DOCUFLOW. MADE FOR THE DOCUMENT-HEAVY DAYS.</span><span>BUILT TO KEEP THINGS IN ORDER <Sparkles size={13} /></span></div></footer>
     </div>
   );
 }

@@ -132,6 +132,21 @@ function LibrarySection({ user, onHome, onSignOut, onOpenTool }: LibrarySectionP
     }
   };
 
+  const handleDownload = async (document: DocumentRecord) => {
+    setBusyDocumentId(document.id);
+    setNotice('');
+    try {
+      const { downloadUrl } = await apiRequest<{ downloadUrl: string }>(
+        `/api/documents/${document.id}/download-url`,
+      );
+      window.location.assign(downloadUrl);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'The document could not be downloaded.');
+    } finally {
+      setBusyDocumentId(null);
+    }
+  };
+
   const handleSignOut = async () => {
     setBusy(true);
     setNotice('');
@@ -262,16 +277,15 @@ function LibrarySection({ user, onHome, onSignOut, onOpenTool }: LibrarySectionP
                     )}
                   </div>
                   <div className="dashboard-document-actions">
-                    <a
+                    <button
                       className="library-action"
-                      href={`${API_BASE_URL}${document.downloadUrl}`}
+                      type="button"
+                      disabled={busyDocumentId === document.id}
                       aria-label={`Download ${document.name}`}
-                      download={document.name}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      onClick={() => void handleDownload(document)}
                     >
                       <ArrowDownToLine size={17} />
-                    </a>
+                    </button>
                     <button className="library-action" type="button" disabled={busyDocumentId === document.id} onClick={() => void handleShare(document)} aria-label={`Create share link for ${document.name}`}>
                       <Share2 size={16} />
                     </button>

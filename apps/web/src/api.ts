@@ -23,6 +23,14 @@ export type DashboardData = {
   weeklyCreated: Array<{ date: string; count: number }>;
 };
 
+export type AdminAnalyticsData = {
+  totalUsers: number;
+  totalDocuments: number;
+  totalStorageBytes: string;
+  activeSessions: number;
+  weeklySignups: Array<{ date: string; count: number }>;
+};
+
 export type ShareLinkResponse = {
   downloadUrl: string;
   expiresAt: string;

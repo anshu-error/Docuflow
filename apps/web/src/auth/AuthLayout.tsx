@@ -1,7 +1,7 @@
 import type { FormEvent, ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react';
 
-export type AuthView = 'signin' | 'signup' | 'forgot' | 'reset';
+export type AuthView = 'signin' | 'admin' | 'signup' | 'forgot' | 'reset';
 
 type AuthLayoutProps = {
   mode: AuthView;
@@ -18,6 +18,8 @@ type AuthLayoutProps = {
 function AuthLayout({ mode, title, description, children, notice, isSubmitting, onSubmit, onHome, onNavigate }: AuthLayoutProps) {
   const submitLabel = mode === 'signin'
     ? 'sign in'
+    : mode === 'admin'
+      ? 'admin sign in'
     : mode === 'signup'
       ? 'create account'
       : mode === 'forgot'
@@ -25,10 +27,12 @@ function AuthLayout({ mode, title, description, children, notice, isSubmitting, 
         : 'reset password';
   const switchPrompt = mode === 'signin'
     ? 'New to DocuFlow?'
+    : mode === 'admin'
+      ? 'Not an administrator?'
     : mode === 'signup'
       ? 'Already have an account?'
       : 'Remember your password?';
-  const switchLabel = mode === 'signin' ? 'Create account' : 'Sign in';
+  const switchLabel = mode === 'signin' ? 'Create account' : mode === 'admin' ? 'User sign in' : 'Sign in';
   const switchTarget: AuthView = mode === 'signin' ? 'signup' : 'signin';
 
   return (

@@ -6,9 +6,10 @@ type SignInProps = {
   onHome: () => void;
   onNavigate: (mode: AuthView) => void;
   onAuthenticated: (user: AuthUser) => void;
+  admin?: boolean;
 };
 
-export default function SignIn({ onHome, onNavigate, onAuthenticated }: SignInProps) {
+export default function SignIn({ onHome, onNavigate, onAuthenticated, admin = false }: SignInProps) {
   const [notice, setNotice] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -18,7 +19,7 @@ export default function SignIn({ onHome, onNavigate, onAuthenticated }: SignInPr
     setIsSubmitting(true);
     const formData = new FormData(event.currentTarget);
     try {
-      const { user } = await apiRequest<{ user: AuthUser }>('/api/auth/signin', {
+      const { user } = await apiRequest<{ user: AuthUser }>(admin ? '/api/admin/signin' : '/api/auth/signin', {
         method: 'POST',
         body: JSON.stringify({
           email: formData.get('email'),
@@ -35,9 +36,11 @@ export default function SignIn({ onHome, onNavigate, onAuthenticated }: SignInPr
 
   return (
     <AuthLayout
-      mode="signin"
-      title="Welcome back."
-      description="Sign in to get back to your document workspace."
+      mode={admin ? 'admin' : 'signin'}
+      title={admin ? 'Administrator access.' : 'Welcome back.'}
+      description={admin
+        ? 'Sign in with an administrator account to review DocuFlow analytics.'
+        : 'Sign in to get back to your document workspace.'}
       notice={notice}
       isSubmitting={isSubmitting}
       onSubmit={handleSubmit}
@@ -52,9 +55,11 @@ export default function SignIn({ onHome, onNavigate, onAuthenticated }: SignInPr
         <span>Password</span>
         <input type="password" name="password" placeholder="Enter your password" autoComplete="current-password" required minLength={10} />
       </label>
-      <button className="auth-help-link" type="button" onClick={() => onNavigate('forgot')}>
-        Forgot password?
-      </button>
+      {!admin && (
+        <button className="auth-help-link" type="button" onClick={() => onNavigate('forgot')}>
+          Forgot password?
+        </button>
+      )}
     </AuthLayout>
   );
 }

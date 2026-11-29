@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, Check, FileText, Upload, X } from 'lucide-react';
-import { API_BASE_URL, apiFetch, ApiError, type DocumentRecord } from '../api';
+import { apiFetch, apiRequest, ApiError, type DocumentRecord } from '../api';
 
 export type ToolWorkspaceConfig = {
   title: string;
@@ -55,6 +55,7 @@ function ToolWorkspace({
   const [notice, setNotice] = useState('');
   const [requiresSignIn, setRequiresSignIn] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [isPreviewReady, setIsPreviewReady] = useState(true);
   const [result, setResult] = useState<ProcessedOutput | null>(null);
 
@@ -168,6 +169,21 @@ function ToolWorkspace({
     link.remove();
   };
 
+  const downloadLibraryOutput = async (document: DocumentRecord) => {
+    setIsDownloading(true);
+    setNotice('');
+    try {
+      const { downloadUrl } = await apiRequest<{ downloadUrl: string }>(
+        `/api/documents/${document.id}/download-url`,
+      );
+      window.location.assign(downloadUrl);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'The document could not be downloaded.');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <main className="workspace-page">
       <header className="workspace-topbar">
@@ -259,19 +275,28 @@ function ToolWorkspace({
                 <strong>{result.kind === 'library' ? 'Saved to your library' : 'Your file is ready'}</strong>
                 <span>{result.kind === 'library' ? result.document.name : result.name}</span>
                 {result.details && <small>{result.details}</small>}
-                <a
-                  className="button button-outline"
-                  href={result.kind === 'library' ? `${API_BASE_URL}${result.document.downloadUrl}` : result.url}
-                  download={result.kind === 'guest' ? result.name : result.document.name}
-                  target={result.kind === 'library' ? '_blank' : undefined}
-                  rel={result.kind === 'library' ? 'noopener noreferrer' : undefined}
-                  onClick={result.kind === 'guest' ? (event) => {
-                    event.preventDefault();
-                    downloadGuestOutput(result);
-                  } : undefined}
-                >
-                  download result
-                </a>
+                {result.kind === 'library' ? (
+                  <button
+                    className="button button-outline"
+                    type="button"
+                    disabled={isDownloading}
+                    onClick={() => void downloadLibraryOutput(result.document)}
+                  >
+                    {isDownloading ? 'preparing download...' : 'download result'}
+                  </button>
+                ) : (
+                  <a
+                    className="button button-outline"
+                    href={result.url}
+                    download={result.name}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      downloadGuestOutput(result);
+                    }}
+                  >
+                    download result
+                  </a>
+                )}
               </div>
             )}
           </aside>
