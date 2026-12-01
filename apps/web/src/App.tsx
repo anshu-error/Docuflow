@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react';
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight,
   FileImage, FilePlus2, FileText, Files, FolderOpen, LockKeyhole,
-  Menu, MoveUpRight, Scissors, ShieldCheck, Sparkles, Zap, X,
+  Menu, Moon, MoveUpRight, Scissors, ShieldCheck, Sparkles, Sun, Zap, X,
 } from 'lucide-react';
 import SignIn from './auth/signin';
 import SignUp from './auth/signup';
@@ -53,8 +53,13 @@ const faqs = [
   { q: 'Is there a free plan?', a: 'The initial launch will include a free tier with sensible file-size and usage limits. Paid plans can be introduced after we understand real user needs.' },
 ];
 
+type Theme = 'dark' | 'light';
+
 function App() {
   const initialResetToken = new URLSearchParams(window.location.search).get('reset-token') ?? '';
+  const [theme, setTheme] = useState<Theme>(() => (
+    window.localStorage.getItem('docuflow-theme') === 'light' ? 'light' : 'dark'
+  ));
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeTool, setActiveTool] = useState<ComponentType<SectionProps> | null>(null);
@@ -66,6 +71,11 @@ function App() {
   const [apiError, setApiError] = useState('');
   const siteVisitTracked = useRef(false);
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('docuflow-theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     let mounted = true;
@@ -128,6 +138,9 @@ function App() {
     if (view !== 'reset') clearResetTokenFromUrl();
     openAuth(view);
   };
+  const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
+  const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const themeLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 
   if (activeTool) {
     const ActiveTool = activeTool;
@@ -190,10 +203,10 @@ function App() {
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#tools">/tools</a><a href="#workflow">/workflow</a><a href="#developers">/developers</a><a href="#pricing">/pricing</a>
           </nav>
-          <div className="nav-actions"><button className="sign-in" type="button" onClick={() => openAuth('signin')}>sign in</button><a className="button button-small button-acid" href="#tools">open workspace <ArrowUpRight size={15} /></a></div>
+          <div className="nav-actions"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}><ThemeIcon size={16} /><span>{theme} mode</span></button><button className="sign-in" type="button" onClick={() => openAuth('signin')}>sign in</button><a className="button button-small button-acid" href="#tools">open workspace <ArrowUpRight size={15} /></a></div>
           <button className="mobile-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
-        {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation"><a onClick={closeMenu} href="#tools">/tools</a><a onClick={closeMenu} href="#workflow">/workflow</a><a onClick={closeMenu} href="#developers">/developers</a><a onClick={closeMenu} href="#pricing">/pricing</a><button type="button" onClick={() => openAuth('signin')}>sign in</button><button onClick={() => openAuth('signup')} className="mobile-cta" type="button">create account <ArrowUpRight size={15} /></button></nav>}
+        {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation"><a onClick={closeMenu} href="#tools">/tools</a><a onClick={closeMenu} href="#workflow">/workflow</a><a onClick={closeMenu} href="#developers">/developers</a><a onClick={closeMenu} href="#pricing">/pricing</a><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={themeLabel}><ThemeIcon size={16} /><span>{themeLabel}</span></button><button type="button" onClick={() => openAuth('signin')}>sign in</button><button onClick={() => openAuth('signup')} className="mobile-cta" type="button">create account <ArrowUpRight size={15} /></button></nav>}
       </header>
 
       <main>
