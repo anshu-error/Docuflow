@@ -88,3 +88,8 @@ model DocumentShare {
   @@index([documentId, expiresAt])
   @@index([expiresAt])
 }
+
+model SiteAnalytics {
+  id          String @id
+  totalVisits BigInt @default(0)
+}

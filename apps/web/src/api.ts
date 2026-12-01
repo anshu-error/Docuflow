@@ -27,6 +27,8 @@ export type AdminAnalyticsData = {
   totalUsers: number;
   totalDocuments: number;
   totalStorageBytes: string;
+  backblazeStorageLimitBytes: string;
+  totalVisits: string;
   activeSessions: number;
   weeklySignups: Array<{ date: string; count: number }>;
 };

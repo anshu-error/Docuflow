@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight,
   FileImage, FilePlus2, FileText, Files, FolderOpen, LockKeyhole,
@@ -64,10 +64,17 @@ function App() {
   const [showLibrary, setShowLibrary] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
   const [apiError, setApiError] = useState('');
+  const siteVisitTracked = useRef(false);
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
     let mounted = true;
+    if (!siteVisitTracked.current) {
+      siteVisitTracked.current = true;
+      apiRequest<void>('/api/analytics/visit', { method: 'POST' }).catch((error: unknown) => {
+        console.error('Site visit could not be recorded:', error);
+      });
+    }
     apiRequest<{ user: AuthUser }>('/api/auth/me')
       .then(({ user }) => {
         if (mounted) setCurrentUser(user);

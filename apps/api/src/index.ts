@@ -42,6 +42,7 @@ const adminEmails = new Set((process.env.ADMIN_EMAILS ?? '')
   .map((email) => email.trim().toLowerCase())
   .filter(Boolean));
 const storageLimitBytes = 50n * 1024n * 1024n;
+const backblazeStorageLimitBytes = 10n * 1024n * 1024n * 1024n;
 const documentRetentionMs = 3 * 24 * 60 * 60 * 1000;
 const shareLifetimeMs = documentRetentionMs;
 const passwordResetLifetimeMs = 30 * 60 * 1000;
@@ -538,13 +539,22 @@ app.get('/api/dashboard', requireAuth, asyncHandler(async (request, response) =>
   });
 }));
 
+app.post('/api/analytics/visit', asyncHandler(async (_request, response) => {
+  await prisma.siteAnalytics.upsert({
+    where: { id: 'global' },
+    create: { id: 'global', totalVisits: 1n },
+    update: { totalVisits: { increment: 1n } },
+  });
+  response.status(204).end();
+}));
+
 app.get('/api/admin/analytics', requireAuth, requireAdmin, asyncHandler(async (_request, response) => {
   const today = new Date();
   const firstDay = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 6));
   const dayKeys = Array.from({ length: 7 }, (_, index) =>
     new Date(firstDay.getTime() + index * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
   );
-  const [totalUsers, totalDocuments, storage, activeSessions, recentUsers] = await Promise.all([
+  const [totalUsers, totalDocuments, storage, activeSessions, recentUsers, siteAnalytics] = await Promise.all([
     prisma.user.count(),
     prisma.document.count(),
     prisma.document.aggregate({ _sum: { fileSize: true } }),
@@ -552,6 +562,10 @@ app.get('/api/admin/analytics', requireAuth, requireAdmin, asyncHandler(async (_
     prisma.user.findMany({
       where: { createdAt: { gte: firstDay } },
       select: { createdAt: true },
+    }),
+    prisma.siteAnalytics.findUnique({
+      where: { id: 'global' },
+      select: { totalVisits: true },
     }),
   ]);
   const dailySignups = new Map(dayKeys.map((day) => [day, 0]));
@@ -564,6 +578,8 @@ app.get('/api/admin/analytics', requireAuth, requireAdmin, asyncHandler(async (_
     totalUsers,
     totalDocuments,
     totalStorageBytes: (storage._sum.fileSize ?? 0n).toString(),
+    backblazeStorageLimitBytes: backblazeStorageLimitBytes.toString(),
+    totalVisits: (siteAnalytics?.totalVisits ?? 0n).toString(),
     activeSessions,
     weeklySignups: dayKeys.map((date) => ({ date, count: dailySignups.get(date) ?? 0 })),
   });

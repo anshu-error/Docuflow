@@ -1965,8 +1965,54 @@ button {
     font: 26px var(--mono)
 }
 
-.admin-signups {
+.admin-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
     margin-top: 14px
+}
+
+.admin-storage-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 158px
+}
+
+.admin-storage-content svg {
+    width: 140px;
+    height: 140px;
+    flex: 0 0 140px;
+    overflow: visible
+}
+
+.admin-storage-summary {
+    display: grid;
+    gap: 5px
+}
+
+.admin-storage-summary strong {
+    color: #e7ebee;
+    font: 20px var(--mono)
+}
+
+.admin-storage-summary span,
+.admin-storage-summary small,
+.admin-storage-note {
+    color: #87919c;
+    font: 10px var(--mono)
+}
+
+.admin-storage-summary small {
+    margin-top: 7px;
+    color: var(--acid)
+}
+
+.admin-storage-note {
+    margin: 0;
+    padding-top: 13px;
+    border-top: 1px solid var(--edge);
+    line-height: 1.6
 }
 
 .dashboard-card {
@@ -2195,6 +2241,10 @@ button {
         grid-template-columns: repeat(2, minmax(0, 1fr))
     }
 
+    .admin-charts {
+        grid-template-columns: 1fr
+    }
+
     .library-heading {
         align-items: flex-start;
         flex-direction: column
@@ -2261,6 +2311,16 @@ button {
 
     .dashboard-card {
         padding: 17px
+    }
+
+    .admin-storage-content {
+        gap: 12px
+    }
+
+    .admin-storage-content svg {
+        width: 120px;
+        height: 120px;
+        flex-basis: 120px
     }
 
     .dashboard-document {
